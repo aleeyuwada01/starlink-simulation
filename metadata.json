@@ -1,0 +1,6 @@
+{
+  "name": "Starlink Aviation Connectivity Simulator — Rano Air & Max Air",
+  "description": "Interactive 3D executive presentation platform demonstrating conceptual Starlink in-flight satellite connectivity, fuselage aero antenna architecture, and passenger cabin Wi-Fi experience for Rano Air and Max Air.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
