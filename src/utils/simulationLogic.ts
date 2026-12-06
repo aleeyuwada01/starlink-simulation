@@ -116,15 +116,50 @@ export interface BusinessModelProjection {
   isIllustrative: true;
 }
 
+const RANO_ROUTE_TOKENS = new Set(['rano-air', 'rano', 'aa-rano', 'aa-rano-air', 'aarano']);
+
 /**
  * Resolves the active airline from the URL pathname so each carrier can be
  * presented privately via its dedicated endpoint (/max-air or /rano-air).
  * Defaults to Max Air ('max') on root '/'.
  */
 export function resolveAirlineFromPathname(pathname: string): 'rano' | 'max' {
-  const normalized = pathname.trim().toLowerCase().replace(/\/+$/, '') || '/';
-  if (normalized === '/rano-air' || normalized === '/rano' || normalized.startsWith('/rano-air/')) {
+  const normalized = pathname.trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+  if (!normalized) return 'max';
+  const firstSegment = normalized.split('/')[0];
+  if (RANO_ROUTE_TOKENS.has(firstSegment)) {
     return 'rano';
+  }
+  return 'max';
+}
+
+/**
+ * Resolves the active airline from pathname, query string (?airline=rano-air),
+ * or hash route (#/rano-air) so deep links work across every hosting setup.
+ */
+export function resolveAirlineFromLocation(
+  pathname: string,
+  search = '',
+  hash = '',
+): 'rano' | 'max' {
+  if (resolveAirlineFromPathname(pathname) === 'rano') {
+    return 'rano';
+  }
+  if (search) {
+    const params = new URLSearchParams(search);
+    const paramVal = (params.get('airline') || params.get('carrier') || '').trim().toLowerCase();
+    if (RANO_ROUTE_TOKENS.has(paramVal)) {
+      return 'rano';
+    }
+    if (params.has('rano') || params.has('rano-air')) {
+      return 'rano';
+    }
+  }
+  if (hash) {
+    const cleanHash = hash.replace(/^#/, '');
+    if (resolveAirlineFromPathname(cleanHash) === 'rano') {
+      return 'rano';
+    }
   }
   return 'max';
 }

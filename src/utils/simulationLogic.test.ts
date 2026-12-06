@@ -15,6 +15,7 @@ import {
   formatNgnCompact,
   INFLIGHT_WIFI_PLANS,
   NETWORK_CONDITION_PROFILES,
+  resolveAirlineFromLocation,
   resolveAirlineFromPathname,
   selectOptimalSatellite,
 } from './simulationLogic';
@@ -80,12 +81,20 @@ test('flight telemetry snapshot marks simulated values and tracks active satelli
   assert.ok(telemetry.connectedDevices >= 6);
 });
 
-test('URL endpoint router defaults to Max Air and resolves /max-air and /rano-air cleanly', () => {
+test('URL endpoint router defaults to Max Air and resolves Rano Air paths, query params, and hashes cleanly', () => {
   assert.equal(resolveAirlineFromPathname('/'), 'max');
   assert.equal(resolveAirlineFromPathname('/max-air'), 'max');
   assert.equal(resolveAirlineFromPathname('/MAX-AIR/'), 'max');
   assert.equal(resolveAirlineFromPathname('/rano-air'), 'rano');
   assert.equal(resolveAirlineFromPathname('/Rano-Air/'), 'rano');
+  assert.equal(resolveAirlineFromPathname('/rano'), 'rano');
+  assert.equal(resolveAirlineFromPathname('/aa-rano'), 'rano');
+  assert.equal(resolveAirlineFromPathname('/aa-rano-air'), 'rano');
+  assert.equal(resolveAirlineFromLocation('/', '?airline=rano-air', ''), 'rano');
+  assert.equal(resolveAirlineFromLocation('/', '?airline=aa-rano', ''), 'rano');
+  assert.equal(resolveAirlineFromLocation('/', '', '#/rano-air'), 'rano');
+  assert.equal(resolveAirlineFromLocation('/', '', '#/aa-rano-air'), 'rano');
+  assert.equal(resolveAirlineFromLocation('/', '?airline=max-air', ''), 'max');
 });
 
 test('business model revenue projection computes realistic fleet & flight Naira revenue for Rano Air and Max Air', () => {

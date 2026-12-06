@@ -25,6 +25,16 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Pre-emit index.html copies for dedicated airline endpoints so static hosts
+          // (Vercel, GitHub Pages, S3, Cloud Run, etc.) return HTTP 200 even without rewrites.
+          const builtIndex = path.join(distDir, 'index.html');
+          if (fs.existsSync(builtIndex)) {
+            for (const route of ['rano-air', 'rano', 'aa-rano', 'aa-rano-air', 'max-air', 'max']) {
+              const routeDir = path.join(distDir, route);
+              fs.mkdirSync(routeDir, {recursive: true});
+              fs.copyFileSync(builtIndex, path.join(routeDir, 'index.html'));
+            }
+          }
         },
       },
     ],

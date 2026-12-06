@@ -8,7 +8,7 @@ import { CinematicLoader } from './components/ui/CinematicLoader';
 import { AIRLINES } from './config/airlines';
 import { SimulationCanvas } from './scenes/SimulationCanvas';
 import { useSimulationStore } from './stores/useSimulationStore';
-import { resolveAirlineFromPathname } from './utils/simulationLogic';
+import { resolveAirlineFromLocation } from './utils/simulationLogic';
 
 export default function App() {
   const airlineId = useSimulationStore((s) => s.airlineId);
@@ -16,17 +16,25 @@ export default function App() {
   const cameraPreset = useSimulationStore((s) => s.cameraPreset);
   const currentChapterIndex = useSimulationStore((s) => s.currentChapterIndex);
 
-  // Sync airline when navigating via /max-air or /rano-air endpoints and update page title
+  // Sync airline when navigating via /max-air, /rano-air, /aa-rano-air, ?airline=..., or #/...
   useEffect(() => {
-    const syncFromPath = () => {
-      const targetAirline = resolveAirlineFromPathname(window.location.pathname);
+    const syncFromLocation = () => {
+      const targetAirline = resolveAirlineFromLocation(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash,
+      );
       if (useSimulationStore.getState().airlineId !== targetAirline) {
         useSimulationStore.getState().setAirline(targetAirline);
       }
     };
-    syncFromPath();
-    window.addEventListener('popstate', syncFromPath);
-    return () => window.removeEventListener('popstate', syncFromPath);
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   useEffect(() => {

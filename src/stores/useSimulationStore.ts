@@ -12,7 +12,7 @@ import {
 import {
   DEFAULT_ANTENNA_PLACEMENT,
   DEFAULT_WINDOW_STATION,
-  resolveAirlineFromPathname,
+  resolveAirlineFromLocation,
   type FlightTelemetrySnapshot,
   type HandoffSelectionResult,
   type WifiPlanOption,
@@ -115,7 +115,13 @@ export interface SimulationState {
 
 const initialChapter = PRESENTATION_CHAPTERS[0];
 const initialAirlineId: AirlineId =
-  typeof window !== 'undefined' ? resolveAirlineFromPathname(window.location.pathname) : 'max';
+  typeof window !== 'undefined'
+    ? resolveAirlineFromLocation(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash,
+      )
+    : 'max';
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
   airlineId: initialAirlineId,
